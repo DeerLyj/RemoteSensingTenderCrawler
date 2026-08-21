@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from remote_sensing_tender_crawler.config import TaskConfig
+from remote_sensing_tender_crawler.models import FileRecord, Project, SourceRecord
+from remote_sensing_tender_crawler.storage import ProjectStore
 from remote_sensing_tender_crawler.zhejiang import ZhejiangGovProcurementSpider
 
 
@@ -68,6 +70,37 @@ class FakeSession:
         )
 
 
+class DistrictSession:
+    def get(self, url: str, *, params: dict[str, Any], timeout: float) -> FakeResponse:
+        if str(params["pId"]) == "953":
+            return FakeResponse(
+                {
+                    "success": True,
+                    "result": [{"id": 954, "code": "330100", "name": "杭州市"}],
+                }
+            )
+        return FakeResponse({"success": True, "result": []})
+
+
+class DownloadResponse:
+    def __enter__(self) -> "DownloadResponse":
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        return None
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def iter_content(self, chunk_size: int) -> list[bytes]:
+        return [b"sample-pdf"]
+
+
+class DownloadSession:
+    def get(self, url: str, *, stream: bool, timeout: float) -> DownloadResponse:
+        return DownloadResponse()
+
+
 def test_search_builds_site_payload_and_parses_result() -> None:
     session = FakeSession()
     spider = ZhejiangGovProcurementSpider(session=session)
@@ -106,3 +139,25 @@ def test_detail_is_converted_to_project_with_attachment_metadata() -> None:
     assert project.sources[0].site == "zhejiang_gov_procurement"
     assert project.files[0].file_name == "招标文件.pdf"
     assert project.files[0].file_type == "pdf"
+
+
+def test_district_name_resolves_to_site_code() -> None:
+    spider = ZhejiangGovProcurementSpider(session=DistrictSession())
+
+    assert spider.resolve_district_codes(["杭州市"]) == ["330100"]
+
+
+def test_store_downloads_file_and_records_hash(tmp_path) -> None:
+    project = Project(
+        project_id="ZJ-2025-demo",
+        project_name="测试项目",
+        province="浙江",
+        sources=[SourceRecord(site="test", url="https://example.test")],
+        files=[FileRecord(file_name="招标文件.pdf", url="https://files.test/a.pdf")],
+    )
+
+    stored = ProjectStore(tmp_path).download_files(project, session=DownloadSession())
+
+    assert stored.files[0].status == "downloaded"
+    assert stored.files[0].sha256
+    assert (tmp_path / "浙江" / "unknown" / "ZJ-2025-demo" / "original" / "招标文件.pdf").exists()

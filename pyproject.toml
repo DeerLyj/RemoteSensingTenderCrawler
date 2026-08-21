@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remote-sensing-tender-crawler"
-version = "0.1.0"
+version = "0.2.0"
 description = "遥感领域政府招标项目采集与信息调查系统"
 requires-python = ">=3.11,<3.12"
 dependencies = [
   "PyYAML>=6.0",
+  "openpyxl>=3.1",
   "requests>=2.31",
 ]
 

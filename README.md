@@ -130,3 +130,10 @@ $env:PYTHONPATH = "src"
 ```
 
 默认命令只读取任务配置。只有显式使用 `--search --keyword` 才发起一次站内检索；当前不会自动下载附件或生成正式报告。具体设计、字段、归档规则和阶段流程见 `docs/00_PROJECT_IMPLEMENTATION_BLUEPRINT_v1.md`，每日进度见 `docs/progress/`。
+
+人工确认检索结果后，可显式使用 `--collect` 读取详情、归档项目并按任务配置下载附件：
+
+```powershell
+\.conda\tender-crawler\python.exe -m remote_sensing_tender_crawler.cli `
+  --task config/task.example.yaml --collect --keyword 遥感 --page-size 1
+```

@@ -67,10 +67,14 @@ class ZhejiangGovProcurementSpider:
         base_url: str = "https://zfcg.czt.zj.gov.cn",
         *,
         timeout: float = 30,
+        site_id: int = 110,
+        district_root_id: str = "953",
         session: requests.Session | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/") + "/"
         self.timeout = timeout
+        self.site_id = site_id
+        self.district_root_id = district_root_id
         self.session = session or requests.Session()
 
     def _url(self, endpoint: str) -> str:
@@ -79,6 +83,46 @@ class ZhejiangGovProcurementSpider:
     def _detail_url(self, article_id: str) -> str:
         encoded_id = quote(article_id, safe="")
         return self._url(f"/site/detail?articleId={encoded_id}")
+
+    def list_districts(self, parent_id: str | int | None = None) -> list[dict[str, Any]]:
+        response = self.session.get(
+            self._url("/api/core/getSubDistrictByPid"),
+            params={
+                "pId": parent_id or self.district_root_id,
+                "siteId": self.site_id,
+            },
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not payload.get("success") or not isinstance(payload.get("result"), list):
+            raise RuntimeError(f"浙江政府采购网区划接口返回失败: {payload}")
+        return payload["result"]
+
+    def resolve_district_codes(self, names: list[str]) -> list[str]:
+        """把市/区县名称或代码解析成站点 districtCode；未匹配项被忽略。"""
+
+        wanted = {name.strip() for name in names if name.strip()}
+        if not wanted:
+            return []
+        if all(name.isdigit() for name in wanted):
+            return list(wanted)
+
+        found: list[str] = []
+        pending = self.list_districts()
+        while pending:
+            item = pending.pop(0)
+            candidates = {
+                str(item.get(key) or "").strip()
+                for key in ("name", "fullName", "nameBone", "code")
+            }
+            if wanted & candidates and item.get("code"):
+                found.append(str(item["code"]))
+                wanted -= candidates
+                continue
+            if item.get("id") and item.get("code"):
+                pending.extend(self.list_districts(item["id"]))
+        return found
 
     @staticmethod
     def _data(response: requests.Response) -> dict[str, Any]:
@@ -98,7 +142,7 @@ class ZhejiangGovProcurementSpider:
     ) -> list[ZhejiangSearchResult]:
         """按公告发布时间检索关键词，返回轻量搜索结果。"""
 
-        district_codes = list(task.districts or task.cities)
+        district_codes = self.resolve_district_codes(list(task.districts or task.cities))
         payload = {
             "keyword": keyword,
             "firstCode": "",

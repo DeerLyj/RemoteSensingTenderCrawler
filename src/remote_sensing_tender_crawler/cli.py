@@ -6,6 +6,8 @@ import argparse
 from pathlib import Path
 
 from .config import load_task
+from .report import write_report
+from .storage import ProjectStore
 from .zhejiang import ZhejiangGovProcurementSpider
 
 
@@ -22,6 +24,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--search", action="store_true",
         help="执行一次人工触发的站内关键词检索",
+    )
+    parser.add_argument(
+        "--collect", action="store_true",
+        help="检索后读取详情、归档项目并按任务配置下载附件",
     )
     parser.add_argument(
         "--keyword",
@@ -46,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("dry-run: no network request and no data written")
         return 0
-    if not args.search:
+    if not args.search and not args.collect:
         return 0
     if not args.keyword:
         raise SystemExit("--search 必须同时提供 --keyword")
@@ -61,6 +67,20 @@ def main(argv: list[str] | None = None) -> int:
             f"- {result.publish_date or '-'} | "
             f"{result.project_code or '-'} | {result.title} | {result.detail_url}"
         )
+    if args.collect:
+        store = ProjectStore(Path(task.output_path).parent / "projects")
+        projects = []
+        for result in results:
+            project = spider.fetch_project(result)
+            if task.download_attachments:
+                store.download_files(project, session=spider.session)
+            else:
+                store.save_metadata(project)
+            projects.append(project)
+            print(f"saved: {store.project_dir(project)}")
+        report_path = Path(task.output_path) / "tender_report.xlsx"
+        write_report(projects, report_path, run_info={"keyword": args.keyword, "source_site": task.source_site})
+        print(f"report: {report_path}")
     return 0
 
 
