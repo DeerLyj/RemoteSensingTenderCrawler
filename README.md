@@ -117,3 +117,16 @@ AI编码智能体必须：
 6.  更新文档
 
 禁止直接生成不可维护的一次性脚本。
+
+## 8. 当前可运行切片
+
+当前已完成浙江政府采购网主站的人工检索切片：
+
+```powershell
+$env:PYTHONPATH = "src"
+\.conda\tender-crawler\python.exe -m pytest -q
+\.conda\tender-crawler\python.exe -m remote_sensing_tender_crawler.cli `
+  --task config/task.example.yaml --search --keyword 遥感 --page-size 15
+```
+
+默认命令只读取任务配置。只有显式使用 `--search --keyword` 才发起一次站内检索；当前不会自动下载附件或生成正式报告。具体设计、字段、归档规则和阶段流程见 `docs/00_PROJECT_IMPLEMENTATION_BLUEPRINT_v1.md`，每日进度见 `docs/progress/`。
