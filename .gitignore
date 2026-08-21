@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environments
+.venv/
+venv/
+env/
+.conda/
+*.conda
+
+# IDE and OS
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Runtime output
+logs/*
+!logs/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/reports/*
+!data/reports/.gitkeep
+data/**/*.pdf
+data/**/*.doc
+data/**/*.docx
+data/**/*.xls
+data/**/*.xlsx
+data/**/*.zip
+
+# OCR models and temporary files
+models/
+ocr_models/
+tmp/
+temp/
+*.tmp
+*.part
+
+# Local secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+config/local.*
