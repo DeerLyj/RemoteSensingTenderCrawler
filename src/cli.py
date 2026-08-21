@@ -5,10 +5,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .config import load_task
-from .pipeline.collect import collect_projects, search_candidates
-from .sources.zhejiang.client import ZhejiangProcurementClient
-from .storage.project_store import ProjectStore
+from common.config import load_task
+from pipeline.collect import collect_projects, search_candidates
+from sources.zhejiang.client import ZhejiangProcurementClient
+from storage.project_store import ProjectStore
 
 
 def build_parser() -> argparse.ArgumentParser:

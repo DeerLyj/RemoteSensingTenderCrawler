@@ -7,7 +7,7 @@ from typing import Any
 
 import requests
 
-from ...config import TaskConfig
+from common.config import TaskConfig
 
 
 CHINA_TZ = timezone(timedelta(hours=8))

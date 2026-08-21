@@ -1,7 +1,7 @@
 from openpyxl import load_workbook
 
-from remote_sensing_tender_crawler.domain.models import Project, SourceRecord
-from remote_sensing_tender_crawler.reports.excel import write_report
+from domain.models import Project, SourceRecord
+from reports.excel import write_report
 
 
 def test_report_contains_main_and_auxiliary_sheets(tmp_path) -> None:

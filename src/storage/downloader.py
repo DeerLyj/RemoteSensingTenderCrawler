@@ -8,7 +8,7 @@ import re
 
 import requests
 
-from ..domain.models import Project
+from domain.models import Project
 from .project_store import ProjectStore
 
 

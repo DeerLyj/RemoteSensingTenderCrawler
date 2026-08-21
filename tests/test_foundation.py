@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from remote_sensing_tender_crawler.config import load_task
-from remote_sensing_tender_crawler.domain.merge import merge_projects
-from remote_sensing_tender_crawler.domain.models import Project, SourceRecord, stable_project_id
-from remote_sensing_tender_crawler.storage.project_store import ProjectStore
+from common.config import load_task
+from domain.merge import merge_projects
+from domain.models import Project, SourceRecord, stable_project_id
+from storage.project_store import ProjectStore
 
 
 ROOT = Path(__file__).resolve().parents[1]

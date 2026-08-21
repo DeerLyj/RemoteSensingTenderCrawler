@@ -10,7 +10,7 @@ import re
 from typing import Any
 from urllib.parse import quote, urlparse
 
-from ...domain.models import FileRecord, Project, SourceRecord, stable_project_id
+from domain.models import FileRecord, Project, SourceRecord, stable_project_id
 
 
 CHINA_TZ = timezone(timedelta(hours=8))

@@ -18,9 +18,11 @@
 ## 3. 目标目录
 
 ```text
-src/remote_sensing_tender_crawler/
+src/
 ├── cli.py                         # 命令行参数和人工入口，不放业务逻辑
-├── config.py                       # YAML 任务配置读取和校验
+├── common/                         # 通用配置和基础设施
+│   ├── __init__.py
+│   └── config.py                   # YAML 任务配置读取和校验
 ├── domain/                         # 稳定业务对象和跨网站规则
 │   ├── __init__.py
 │   ├── models.py                   # Project、SourceRecord、FileRecord
@@ -141,7 +143,7 @@ pipeline ─────→ sources
 | `zhejiang.py` | `sources/zhejiang/client.py`、`parser.py`、`districts.py` | 按职责拆分，不改变接口行为 |
 | `storage.py` | `storage/project_store.py`、`storage/downloader.py` | 项目目录和下载逻辑分离 |
 | `report.py` | `reports/excel.py` | 只保留工作簿输出逻辑 |
-| `config.py` | 根目录 `config.py` | 暂时保留，配置规模变大后再拆 settings/task |
+| `config.py` | `common/config.py` | 配置读取归入通用模块 |
 | `cli.py` | 根目录 `cli.py` | 保留为唯一人工入口 |
 
 迁移期间允许保留兼容导入文件，但兼容文件只做转发，不新增业务逻辑。

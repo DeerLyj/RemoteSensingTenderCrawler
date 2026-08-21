@@ -8,7 +8,7 @@ from typing import Any, Iterable
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
-from ..domain.models import Project
+from domain.models import Project
 
 
 MISSING = "未找到"

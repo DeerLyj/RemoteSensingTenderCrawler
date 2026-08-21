@@ -125,7 +125,7 @@ AI编码智能体必须：
 ```powershell
 $env:PYTHONPATH = "src"
 \.conda\tender-crawler\python.exe -m pytest -q
-\.conda\tender-crawler\python.exe -m remote_sensing_tender_crawler.cli `
+\.conda\tender-crawler\python.exe -m cli `
   --task config/task.example.yaml --search --keyword 遥感 --page-size 15
 ```
 
@@ -134,6 +134,6 @@ $env:PYTHONPATH = "src"
 人工确认检索结果后，可显式使用 `--collect` 读取详情、归档项目并按任务配置下载附件：
 
 ```powershell
-\.conda\tender-crawler\python.exe -m remote_sensing_tender_crawler.cli `
+\.conda\tender-crawler\python.exe -m cli `
   --task config/task.example.yaml --collect --keyword 遥感 --page-size 1
 ```

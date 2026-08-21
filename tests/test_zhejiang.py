@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from remote_sensing_tender_crawler.config import TaskConfig
-from remote_sensing_tender_crawler.domain.models import FileRecord, Project, SourceRecord
-from remote_sensing_tender_crawler.sources.zhejiang.client import ZhejiangProcurementClient
-from remote_sensing_tender_crawler.sources.zhejiang.districts import resolve_district_codes
-from remote_sensing_tender_crawler.sources.zhejiang.parser import parse_search_results, parse_project
-from remote_sensing_tender_crawler.storage.project_store import ProjectStore
-from remote_sensing_tender_crawler.storage.downloader import download_project_files
+from common.config import TaskConfig
+from domain.models import FileRecord, Project, SourceRecord
+from sources.zhejiang.client import ZhejiangProcurementClient
+from sources.zhejiang.districts import resolve_district_codes
+from sources.zhejiang.parser import parse_search_results, parse_project
+from storage.project_store import ProjectStore
+from storage.downloader import download_project_files
 
 
 class FakeResponse:

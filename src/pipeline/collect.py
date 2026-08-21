@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..config import TaskConfig
-from ..domain.merge import merge_projects
-from ..domain.models import Project
-from ..reports.excel import write_report
-from ..sources.zhejiang.client import ZhejiangProcurementClient
-from ..sources.zhejiang.districts import resolve_district_codes
-from ..sources.zhejiang.parser import ZhejiangSearchResult, parse_project, parse_search_results
-from ..storage.downloader import download_project_files
-from ..storage.project_store import ProjectStore
+from common.config import TaskConfig
+from domain.merge import merge_projects
+from domain.models import Project
+from reports.excel import write_report
+from sources.zhejiang.client import ZhejiangProcurementClient
+from sources.zhejiang.districts import resolve_district_codes
+from sources.zhejiang.parser import ZhejiangSearchResult, parse_project, parse_search_results
+from storage.downloader import download_project_files
+from storage.project_store import ProjectStore
 
 
 def search_candidates(
