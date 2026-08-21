@@ -6,9 +6,9 @@ import argparse
 from pathlib import Path
 
 from .config import load_task
-from .report import write_report
-from .storage import ProjectStore
-from .zhejiang import ZhejiangGovProcurementSpider
+from .pipeline.collect import collect_projects, search_candidates
+from .sources.zhejiang.client import ZhejiangProcurementClient
+from .storage.project_store import ProjectStore
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -59,8 +59,8 @@ def main(argv: list[str] | None = None) -> int:
     if task.source_site != "zhejiang_gov_procurement":
         raise SystemExit(f"暂不支持站点: {task.source_site}")
 
-    spider = ZhejiangGovProcurementSpider()
-    results = spider.search(task, args.keyword, page_size=args.page_size)
+    client = ZhejiangProcurementClient()
+    results = search_candidates(task, args.keyword, client, page_size=args.page_size)
     print(f"results: {len(results)}")
     for result in results:
         print(
@@ -69,18 +69,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.collect:
         store = ProjectStore(Path(task.output_path).parent / "projects")
-        projects = []
-        for result in results:
-            project = spider.fetch_project(result)
-            if task.download_attachments:
-                store.download_files(project, session=spider.session)
-            else:
-                store.save_metadata(project)
-            projects.append(project)
+        projects = collect_projects(
+            task,
+            results,
+            client,
+            store,
+            report_path=Path(task.output_path) / "tender_report.xlsx",
+        )
+        for project in projects:
             print(f"saved: {store.project_dir(project)}")
-        report_path = Path(task.output_path) / "tender_report.xlsx"
-        write_report(projects, report_path, run_info={"keyword": args.keyword, "source_site": task.source_site})
-        print(f"report: {report_path}")
+        print(f"report: {Path(task.output_path) / 'tender_report.xlsx'}")
     return 0
 
 

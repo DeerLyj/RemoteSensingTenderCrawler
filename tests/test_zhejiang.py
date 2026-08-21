@@ -3,9 +3,12 @@ from __future__ import annotations
 from typing import Any
 
 from remote_sensing_tender_crawler.config import TaskConfig
-from remote_sensing_tender_crawler.models import FileRecord, Project, SourceRecord
-from remote_sensing_tender_crawler.storage import ProjectStore
-from remote_sensing_tender_crawler.zhejiang import ZhejiangGovProcurementSpider
+from remote_sensing_tender_crawler.domain.models import FileRecord, Project, SourceRecord
+from remote_sensing_tender_crawler.sources.zhejiang.client import ZhejiangProcurementClient
+from remote_sensing_tender_crawler.sources.zhejiang.districts import resolve_district_codes
+from remote_sensing_tender_crawler.sources.zhejiang.parser import parse_search_results, parse_project
+from remote_sensing_tender_crawler.storage.project_store import ProjectStore
+from remote_sensing_tender_crawler.storage.downloader import download_project_files
 
 
 class FakeResponse:
@@ -103,7 +106,7 @@ class DownloadSession:
 
 def test_search_builds_site_payload_and_parses_result() -> None:
     session = FakeSession()
-    spider = ZhejiangGovProcurementSpider(session=session)
+    client = ZhejiangProcurementClient(session=session)
     task = TaskConfig.from_dict(
         {
             "source_site": "zhejiang_gov_procurement",
@@ -114,7 +117,8 @@ def test_search_builds_site_payload_and_parses_result() -> None:
         }
     )
 
-    results = spider.search(task, "遥感")
+    data = client.search(task, "遥感", ["330100"])
+    results = parse_search_results(data, client.base_url)
 
     assert session.post_payload is not None
     assert session.post_payload["keyword"] == "遥感"
@@ -125,15 +129,19 @@ def test_search_builds_site_payload_and_parses_result() -> None:
 
 
 def test_detail_is_converted_to_project_with_attachment_metadata() -> None:
-    spider = ZhejiangGovProcurementSpider(session=FakeSession())
-    result = spider.search(
-        TaskConfig.from_dict(
-            {"source_site": "zhejiang_gov_procurement", "province": "浙江"}
+    client = ZhejiangProcurementClient(session=FakeSession())
+    result = parse_search_results(
+        client.search(
+            TaskConfig.from_dict(
+                {"source_site": "zhejiang_gov_procurement", "province": "浙江"}
+            ),
+            "遥感",
+            [],
         ),
-        "遥感",
+        client.base_url,
     )[0]
 
-    project = spider.fetch_project(result)
+    project = parse_project(result, client.detail(result.article_id))
 
     assert project.project_code == "ZJ-001"
     assert project.sources[0].site == "zhejiang_gov_procurement"
@@ -142,9 +150,9 @@ def test_detail_is_converted_to_project_with_attachment_metadata() -> None:
 
 
 def test_district_name_resolves_to_site_code() -> None:
-    spider = ZhejiangGovProcurementSpider(session=DistrictSession())
+    client = ZhejiangProcurementClient(session=DistrictSession())
 
-    assert spider.resolve_district_codes(["杭州市"]) == ["330100"]
+    assert resolve_district_codes(client, ["杭州市"]) == ["330100"]
 
 
 def test_store_downloads_file_and_records_hash(tmp_path) -> None:
@@ -156,7 +164,7 @@ def test_store_downloads_file_and_records_hash(tmp_path) -> None:
         files=[FileRecord(file_name="招标文件.pdf", url="https://files.test/a.pdf")],
     )
 
-    stored = ProjectStore(tmp_path).download_files(project, session=DownloadSession())
+    stored = download_project_files(project, ProjectStore(tmp_path), session=DownloadSession())
 
     assert stored.files[0].status == "downloaded"
     assert stored.files[0].sha256

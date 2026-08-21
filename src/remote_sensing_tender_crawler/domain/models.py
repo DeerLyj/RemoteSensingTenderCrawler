@@ -1,4 +1,4 @@
-"""Small, serializable domain models used by the first pipeline stage."""
+"""Stable domain models independent from websites and output formats."""
 
 from __future__ import annotations
 

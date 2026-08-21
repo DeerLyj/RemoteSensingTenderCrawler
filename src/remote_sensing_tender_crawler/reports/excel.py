@@ -8,7 +8,7 @@ from typing import Any, Iterable
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
-from .models import Project
+from ..domain.models import Project
 
 
 MISSING = "未找到"
@@ -46,7 +46,6 @@ def write_report(
     projects = list(projects)
     workbook = Workbook()
     workbook.remove(workbook.active)
-
     basic = [
         {
             "project_id": p.project_id,
@@ -59,13 +58,7 @@ def write_report(
         }
         for p in projects
     ]
-    _write_sheet(
-        workbook,
-        "项目基本信息",
-        ["project_id", "project_name", "project_code", "province", "city", "district", "source_url"],
-        basic,
-    )
-
+    _write_sheet(workbook, "项目基本信息", ["project_id", "project_name", "project_code", "province", "city", "district", "source_url"], basic)
     _write_sheet(workbook, "招标信息", ["project_id", "publisher", "purchaser", "agency", "procurement_method", "budget_amount", "maximum_limit", "publish_date", "bid_deadline", "opening_date"], [{"project_id": p.project_id} for p in projects])
     _write_sheet(workbook, "中标信息", ["project_id", "winner", "final_amount", "result_date"], [{"project_id": p.project_id} for p in projects])
     _write_sheet(workbook, "技术需求", ["project_id", "satellite_data", "software_platform", "algorithm_requirement", "hardware_requirement"], [{"project_id": p.project_id} for p in projects])
@@ -84,7 +77,6 @@ def write_report(
             for p in projects
         ],
     )
-
     source_rows: list[dict[str, Any]] = []
     for project in projects:
         sources = project.sources or [None]
@@ -107,7 +99,6 @@ def write_report(
                     }
                 )
     _write_sheet(workbook, "来源与文件记录", ["project_id", "site", "page_type", "published_at", "source_url", "file_name", "file_type", "file_url", "sha256", "local_path", "file_status"], source_rows)
-
     evidence_rows = []
     for project in projects:
         for field_name in ("project_name", "project_code", "province", "city", "district"):
@@ -124,7 +115,6 @@ def write_report(
     _write_sheet(workbook, "字段证据与审核", ["project_id", "field_name", "value", "evidence_url", "review_status", "review_note"], evidence_rows)
     _write_sheet(workbook, "关键词命中", ["project_id", "keyword", "match_type", "matched_text", "review_status"], list(keyword_hits or []))
     _write_sheet(workbook, "采集运行", ["key", "value"], [{"key": key, "value": value} for key, value in (run_info or {}).items()])
-
     output_path.parent.mkdir(parents=True, exist_ok=True)
     workbook.save(output_path)
     return output_path

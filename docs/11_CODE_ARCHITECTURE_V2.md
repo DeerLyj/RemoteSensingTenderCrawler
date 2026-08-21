@@ -2,7 +2,7 @@
 
 ## 1. 目的
 
-当前代码已经可以完成浙江站点的检索、详情读取、项目归档和初版报告，但暂时把站点访问、站点字段解析、区划映射和项目组装集中在 `zhejiang.py`，把目录管理和附件下载集中在 `storage.py`。继续增加 OCR、字段提取和多网站合并会导致文件职责膨胀。
+当前代码已经可以完成浙江站点的检索、详情读取、项目归档和初版报告。此前站点访问、字段解析、区划映射和项目组装集中在 `zhejiang.py`，目录管理和附件下载集中在 `storage.py`，本阶段已完成低风险拆分。
 
 本方案先冻结模块边界，再继续增加功能。后续代码以本文件为准，`docs/06_CODE_STRUCTURE_v1.md` 作为早期总体设想保留。
 
@@ -27,7 +27,6 @@ src/remote_sensing_tender_crawler/
 │   └── merge.py                    # 同一项目的候选合并和来源追加
 ├── sources/                        # 网站适配层
 │   ├── __init__.py
-│   ├── base.py                     # 最小站点适配协议
 │   └── zhejiang/
 │       ├── __init__.py
 │       ├── client.py               # 浙江接口 HTTP 请求
@@ -40,7 +39,7 @@ src/remote_sensing_tender_crawler/
 │   ├── __init__.py
 │   ├── project_store.py            # 项目目录和 metadata.json
 │   └── downloader.py              # 文件下载、临时文件、哈希和状态
-├── documents/                      # 文件内容处理
+├── documents/                      # 文件内容处理（文档解析阶段创建）
 │   ├── __init__.py
 │   ├── text.py                     # PDF/Word/Excel 文本读取入口
 │   └── ocr.py                      # OCR 可选依赖和处理状态
@@ -169,14 +168,14 @@ tests/
 - 不增加新的业务功能；
 - 确认当前代码仍通过测试。
 
-### 阶段 B：低风险迁移
+### 阶段 B：低风险迁移（已完成）
 
-- 创建上述包目录；
-- 移动模型、浙江站点、存储和报告代码；
-- 用兼容导入保证 CLI 暂时不变；
-- 测试数量和行为不减少。
+- 已创建 `domain`、`sources/zhejiang`、`pipeline`、`storage` 和 `reports` 包；
+- 已移动模型、浙江站点、存储和报告代码；
+- CLI 已改为调用 `pipeline.collect`；
+- 9 个测试全部通过。
 
-### 阶段 C：流程编排
+### 阶段 C：流程编排（下一步）
 
 - 把 `cli.py` 中的搜索、详情、归档和报告顺序移到 `pipeline/collect.py`；
 - `cli.py` 只解析参数、调用流程、打印摘要；
