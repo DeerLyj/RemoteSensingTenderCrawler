@@ -14,6 +14,7 @@ from domain.models import FileRecord, Project, SourceRecord, stable_project_id
 
 
 CHINA_TZ = timezone(timedelta(hours=8))
+ATTACHMENT_BASE_URL = "https://zcy-gov-open-doc.oss-cn-north-2-gov-1.aliyuncs.com"
 
 
 def _epoch_ms_to_date(value: int | float | str | None) -> str | None:
@@ -32,6 +33,13 @@ def _clean_html(value: str | None) -> str:
 def _file_type(file_name: str, file_url: str) -> str:
     suffix = PurePosixPath(urlparse(file_url).path or file_name).suffix.lower()
     return suffix.lstrip(".") or "unknown"
+
+
+def _attachment_url(value: str) -> str:
+    value = value.strip()
+    if not value or urlparse(value).scheme:
+        return value
+    return f"{ATTACHMENT_BASE_URL}/{value.lstrip('/')}"
 
 
 @dataclass
@@ -107,7 +115,7 @@ def parse_project(
     attachments = (detail.get("attachmentVO") or {}).get("attachments", [])
     for attachment in attachments:
         file_name = str(attachment.get("name") or "未命名附件")
-        file_url = str(attachment.get("fileId") or "")
+        file_url = _attachment_url(str(attachment.get("fileId") or ""))
         if file_url:
             project.files.append(
                 FileRecord(

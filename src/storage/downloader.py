@@ -25,13 +25,23 @@ def download_project_files(
     project_dir = store.project_dir(project)
     original_dir = project_dir / "original"
     original_dir.mkdir(parents=True, exist_ok=True)
+    used_targets: set[Path] = set()
     for file_record in project.files:
         safe_name = re.sub(
             r"[^\w.()\- \u4e00-\u9fff]",
             "_",
             Path(file_record.file_name).name,
         )
-        target = original_dir / (safe_name or "attachment")
+        safe_name = safe_name or "attachment"
+        if not Path(safe_name).suffix and file_record.file_type not in {"", "unknown"}:
+            safe_name += f".{file_record.file_type.lstrip('.')}"
+        target = original_dir / safe_name
+        if target in used_targets:
+            suffix = target.suffix
+            target = target.with_name(
+                f"{target.stem}-{sha256(file_record.url.encode('utf-8')).hexdigest()[:8]}{suffix}"
+            )
+        used_targets.add(target)
         relative_path = target.relative_to(project_dir).as_posix()
         if target.exists():
             file_record.local_path = relative_path

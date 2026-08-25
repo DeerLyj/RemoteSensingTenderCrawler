@@ -129,7 +129,7 @@ $env:PYTHONPATH = "src"
   --task config/task.example.yaml --search --keyword 遥感 --page-size 15
 ```
 
-默认命令只读取任务配置。只有显式使用 `--search --keyword` 才发起一次站内检索；当前不会自动下载附件或生成正式报告。具体设计、字段、归档规则和阶段流程见 `docs/00_PROJECT_IMPLEMENTATION_BLUEPRINT_v1.md`，每日进度见 `docs/progress/`。
+默认命令只读取任务配置。显式使用 `--search` 才发起站内检索，使用 `--collect` 才读取详情、下载附件并生成正式报告。具体设计、字段、归档规则和阶段流程见 `docs/00_PROJECT_IMPLEMENTATION_BLUEPRINT_v1.md`，每日进度见 `docs/progress/`。
 
 人工确认检索结果后，可显式使用 `--collect` 读取详情、归档项目并按任务配置下载附件：
 
@@ -137,3 +137,38 @@ $env:PYTHONPATH = "src"
 \.conda\tender-crawler\python.exe -m cli `
   --task config/task.example.yaml --collect --keyword 遥感 --page-size 1
 ```
+
+`--collect` 完成下载后会自动尝试提取文本、OCR 和规则字段，并把解析状态写入项目 metadata 和 Excel。文本型 PDF 需要 `pypdf`；扫描型 PDF 还需要系统命令 `pdftoppm`、`tesseract` 及 `chi_sim` 语言包。OCR 依赖缺失时会记录 `ocr_unavailable`，不会丢弃原始文件或中断整批任务。
+
+未传 `--keyword` 时，检索会使用任务配置中的 `keywords`；当该字段为空时，自动读取同目录 `keywords.yaml` 中对应 `keyword_mode` 的关键词。检索会按接口返回的总数自动翻页，并在采集前应用 `exclude_keywords`；`--keyword` 可用于临时覆盖配置。
+
+详情接口或单个附件失败时会保留候选项目并记录失败状态，避免单条异常中断整批采集。
+
+十年候选索引可按年度拆分并先输出 Excel：
+
+```powershell
+\.conda\tender-crawler\python.exe -m cli `
+  --task config/task.zhejiang.2016-2025.yaml --search --keyword 遥感 `
+  --page-size 500 --split-by-year --summary-only `
+  --candidate-report data/ten_year_2016_2025/reports/candidates_2016_2025_remote_sensing.xlsx
+```
+
+`--limit 5` 可用于小批量验证下载、OCR 和字段识别；不建议在未筛选候选前直接对多年历史结果执行无限制 `--collect`。
+
+中国政府采购网搜索页也已支持：
+
+```powershell
+\.conda\tender-crawler\python.exe -m cli `
+  --task config/task.ccgp.zhejiang.2025-2026.yaml --search `
+  --keyword 遥感 --page-size 15
+```
+
+该适配器使用公开搜索页参数，不绕过验证码或登录。`bid_type: 7` 为中标公告，`bid_type: 1` 为公开招标；`pin_mu` 可按货物/工程/服务限制品目。详情页附件会按 URL 和文件名归档，图片会在启用 OCR 时处理，XLSX 会读取单元格文本；旧 DOC/WPS/XLS 在安装 `soffice` 时转换。
+
+字段规则仍是默认路径。若要启用 AI 兜底，在任务 YAML 中增加 `ai_enabled: true`，并用环境变量保存密钥；默认使用 Kimi 开放平台：
+
+```powershell
+$env:MOONSHOT_API_KEY = "..."
+```
+
+可通过 `ai_base_url`、`ai_model` 切换到任意 OpenAI 兼容服务。AI 只补充规则未识别的字段；需要允许 AI 覆盖规则结果时，显式设置 `ai_overwrite: true`，并保留人工复核。模型对比和成本分析见 `docs/12_CCGP与AI识别方案.md`。

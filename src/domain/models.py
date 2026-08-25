@@ -23,8 +23,12 @@ def stable_project_id(
 ) -> str:
     """Create a repeatable ID without depending on run order."""
 
-    identity = project_code or "|".join(
-        [_normalize(province), _normalize(project_name), _normalize(published_at)]
+    normalized_code = _normalize(project_code)
+    placeholder_codes = {"-", "/", "1", "2", "3", "无", "暂无", "未编号", "none", "null"}
+    identity = (
+        project_code
+        if normalized_code and normalized_code not in placeholder_codes
+        else "|".join([_normalize(province), _normalize(project_name), (published_at or "0000")[:4]])
     )
     digest = sha256(identity.encode("utf-8")).hexdigest()[:12]
     year = (published_at or "0000")[:4]
@@ -49,6 +53,9 @@ class FileRecord:
     sha256: str | None = None
     local_path: str | None = None
     status: str = "discovered"
+    parse_status: str | None = None
+    parsed_path: str | None = None
+    ocr_path: str | None = None
 
 
 @dataclass
@@ -63,6 +70,25 @@ class Project:
     files: list[FileRecord] = field(default_factory=list)
     review_status: str = "candidate"
     data_quality: str = "D"
+    announcement_text: str | None = None
+    extracted_fields: dict[str, str] = field(default_factory=dict)
+    missing_reasons: dict[str, str] = field(default_factory=dict)
+    field_evidence: list[dict[str, Any]] = field(default_factory=list)
+
+    def refresh_quality(self) -> None:
+        fields = self.extracted_fields
+        has_tender = any(fields.get(name) for name in ("purchaser", "budget_amount", "bid_deadline", "opening_date"))
+        has_result = bool(fields.get("winner") and fields.get("final_amount"))
+        has_contract = any("合同" in item.file_name and item.status == "downloaded" for item in self.files)
+        has_implementation = bool(fields.get("implementation_status"))
+        if has_tender and has_result and has_contract and has_implementation:
+            self.data_quality = "A"
+        elif has_tender and has_result:
+            self.data_quality = "B"
+        elif has_tender:
+            self.data_quality = "C"
+        else:
+            self.data_quality = "D"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

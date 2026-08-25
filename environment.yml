@@ -7,4 +7,7 @@ dependencies:
   - pyyaml>=6.0
   - openpyxl>=3.1
   - requests>=2.31
+  - pypdf>=5.0
+  - poppler
+  - tesseract
   - pytest>=8.0

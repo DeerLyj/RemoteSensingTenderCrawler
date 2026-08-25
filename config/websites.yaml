@@ -14,3 +14,13 @@ websites:
     spider: zhejiang_gov_procurement
     status: validated_readonly
     notes: 已完成搜索、详情和附件元数据接口的只读验证；下载与限流策略仍需人工确认
+  ccgp_gov_procurement:
+    name: 中国政府采购网
+    home_url: https://www.ccgp.gov.cn
+    base_url: https://search.ccgp.gov.cn/bxsearch
+    search_endpoint: /bxsearch
+    default_page_size: 15
+    province: 全国
+    spider: ccgp_gov_procurement
+    status: validated_html_parser
+    notes: 使用公开搜索页参数和详情页附件链接；遇到频繁访问、验证码或权限限制时转人工

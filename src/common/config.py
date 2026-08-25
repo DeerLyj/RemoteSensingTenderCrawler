@@ -68,4 +68,12 @@ def load_yaml(path: Path) -> dict[str, Any]:
 
 
 def load_task(path: Path) -> TaskConfig:
-    return TaskConfig.from_dict(load_yaml(path))
+    raw = load_yaml(path)
+    if not raw.get("keywords"):
+        keyword_path = path.parent / "keywords.yaml"
+        if keyword_path.exists():
+            keyword_config = load_yaml(keyword_path)
+            modes = keyword_config.get("keyword_modes") or {}
+            defaults = modes.get(raw.get("keyword_mode", "expanded")) or ()
+            raw = {**raw, "keywords": defaults}
+    return TaskConfig.from_dict(raw)

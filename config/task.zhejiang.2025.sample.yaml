@@ -1,0 +1,14 @@
+source_site: zhejiang_gov_procurement
+province: 浙江
+date_from: "2025-01-01"
+date_to: "2025-12-31"
+date_field: publish_date
+cities: []
+districts: []
+keyword_mode: expanded
+keywords: []
+exclude_keywords: []
+download_attachments: true
+enable_ocr: true
+manual_review: true
+output_path: data/ten_year_2016_2025/sample_2025

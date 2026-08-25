@@ -1,0 +1,37 @@
+source_site: ccgp_gov_procurement
+province: 浙江
+date_from: "2025-01-01"
+date_to: "2025-12-31"
+date_field: publish_date
+cities: []
+districts: []
+keyword_mode: expanded
+keywords:
+  - 遥感
+exclude_keywords: []
+download_attachments: true
+enable_ocr: true
+manual_review: true
+title_only: false
+bid_type: 7
+pin_mu: 0
+search_scope: fulltext
+time_type: 6
+request_delay: 6
+max_pages: 1
+strict_region: true
+download_unknown_region: false
+trace_related: true
+trace_bid_types:
+  - 1
+trace_max_pages: 2
+ai_enabled: true
+api_key_env: MOONSHOT_API_KEY
+ai_base_url: https://api.moonshot.cn/v1
+ai_model: kimi-k2.6
+ai_max_chars: 60000
+ai_thinking: disabled
+ai_timeout: 180
+ai_retries: 1
+ai_retry_delay: 2
+output_path: data/ccgp_zhejiang_forestry_remote_sensing_2025_2026/sample_run/reports
