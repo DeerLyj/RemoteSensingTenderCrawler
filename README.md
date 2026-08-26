@@ -2,7 +2,9 @@
 
 # 遥感领域政府招标项目采集与信息调查系统
 
-Version: V1.0
+Version: V2.0 (deepseek_api test)
+
+当前版本说明与命令行使用指南：`docs/PROJECT_GUIDE_V2.0_DEEPSEEK_API_TEST.md`
 
 ## 1. 项目定位
 
@@ -165,10 +167,10 @@ $env:PYTHONPATH = "src"
 
 该适配器使用公开搜索页参数，不绕过验证码或登录。`bid_type: 7` 为中标公告，`bid_type: 1` 为公开招标；`pin_mu` 可按货物/工程/服务限制品目。详情页附件会按 URL 和文件名归档，图片会在启用 OCR 时处理，XLSX 会读取单元格文本；旧 DOC/WPS/XLS 在安装 `soffice` 时转换。
 
-字段规则仍是默认路径。若要启用 AI 兜底，在任务 YAML 中增加 `ai_enabled: true`，并用环境变量保存密钥；默认使用 Kimi 开放平台：
+字段规则仍是默认路径。若要启用 AI 兜底，在任务 YAML 中增加 `ai_enabled: true`，并用环境变量保存密钥。当前遥感宽口径 CCGP 配置使用 DeepSeek：
 
 ```powershell
-$env:MOONSHOT_API_KEY = "..."
+$env:DEEPSEEK_API_KEY = "..."
 ```
 
 可通过 `ai_base_url`、`ai_model` 切换到任意 OpenAI 兼容服务。AI 只补充规则未识别的字段；需要允许 AI 覆盖规则结果时，显式设置 `ai_overwrite: true`，并保留人工复核。模型对比和成本分析见 `docs/12_CCGP与AI识别方案.md`。

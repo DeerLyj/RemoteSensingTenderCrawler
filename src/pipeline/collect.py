@@ -151,7 +151,7 @@ def collect_projects(
             except Exception as exc:  # noqa: BLE001 - AI is an optional fallback
                 detail = str(exc) or type(exc).__name__
                 project.sources[0].status = f"ai_failed: {detail[:300]}"
-                ai_error = f"Kimi 调用失败: {detail}"
+                ai_error = f"AI 调用失败: {detail}"
         project.extracted_fields.update(extracted.fields)
         if extracted.fields.get("city"):
             project.city = extracted.fields["city"]

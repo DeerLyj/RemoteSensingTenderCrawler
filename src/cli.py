@@ -258,10 +258,14 @@ def main(argv: list[str] | None = None) -> int:
             file.parse_status in {"text_extracted", "ocr_extracted"}
             for project in projects for file in project.files
         )
+        trace_statuses: dict[str, int] = {}
+        for project in projects:
+            status = project.extracted_fields.get("trace_status", "completed_or_not_needed")
+            trace_statuses[status] = trace_statuses.get(status, 0) + 1
         print(
             "benchmark: "
             f"regions={region_counts}; attachments_downloaded={downloaded}; "
-            f"attachments_parsed={parsed}"
+            f"attachments_parsed={parsed}; trace_statuses={trace_statuses}"
         )
         print(f"report: {Path(task.output_path) / 'tender_report.xlsx'}")
     return 0

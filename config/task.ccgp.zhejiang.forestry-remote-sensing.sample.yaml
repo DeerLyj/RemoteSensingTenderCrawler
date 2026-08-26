@@ -26,12 +26,12 @@ trace_bid_types:
   - 1
 trace_max_pages: 2
 ai_enabled: true
-api_key_env: MOONSHOT_API_KEY
-ai_base_url: https://api.moonshot.cn/v1
-ai_model: kimi-k2.6
+api_key_env: DEEPSEEK_API_KEY
+ai_base_url: https://api.deepseek.com
+ai_model: deepseek-v4-flash
 ai_max_chars: 60000
 ai_thinking: disabled
 ai_timeout: 180
 ai_retries: 1
 ai_retry_delay: 2
-output_path: data/ccgp_zhejiang_forestry_remote_sensing_2025_2026/sample_run/reports
+output_path: data/ccgp_zhejiang_forestry_remote_sensing_2025_2026/deepseek_sample_run/reports

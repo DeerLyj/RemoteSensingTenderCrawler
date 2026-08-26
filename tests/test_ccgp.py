@@ -165,7 +165,9 @@ def test_ccgp_trace_merges_public_tender_attachments() -> None:
             self.search_calls = []
 
         def search(self, task, keyword, *, page_no, page_size):
-            self.search_calls.append((task.extra["bid_type"], keyword))
+            self.search_calls.append(
+                (task.extra["bid_type"], keyword, task.date_from, task.date_to)
+            )
             return {"html": tender_html}
 
         def detail(self, article_id):
@@ -180,13 +182,46 @@ def test_ccgp_trace_merges_public_tender_attachments() -> None:
     task = TaskConfig.from_dict({
         "source_site": "ccgp_gov_procurement",
         "province": "浙江",
+        "date_from": "2025-01-01",
+        "date_to": "2026-08-25",
         "trace_related": True,
         "trace_bid_types": [1],
     })
-    trace_related_announcements(project, Client(), task)
+    client = Client()
+    trace_related_announcements(project, client, task)
 
     assert any(source.page_type == "public_tender" for source in project.sources)
     assert any(file.url.endswith("tender.docx") for file in project.files)
+    assert {(call[2], call[3]) for call in client.search_calls} == {
+        ("2025-01-01", "2025-12-31"),
+        ("2026-01-01", "2026-08-25"),
+    }
+
+
+def test_ccgp_trace_stops_after_rate_limit_and_skips_later_projects() -> None:
+    base_result = parse_search_results({"html": SEARCH_HTML}, "https://search.ccgp.gov.cn")[0]
+
+    class Client:
+        base_url = "https://search.ccgp.gov.cn/bxsearch"
+
+        def search(self, task, keyword, *, page_no, page_size):
+            raise CCGPBlockedError("访问过于频繁", page_type="blocked")
+
+    task = TaskConfig.from_dict({
+        "source_site": "ccgp_gov_procurement",
+        "province": "浙江",
+        "trace_related": True,
+        "trace_bid_types": [1],
+    })
+    client = Client()
+    first = parse_project(base_result, {"html": "<div>行政区域：浙江省</div>"}, province="浙江")
+    second = parse_project(base_result, {"html": "<div>行政区域：浙江省</div>"}, province="浙江")
+
+    trace_related_announcements(first, client, task)
+    trace_related_announcements(second, client, task)
+
+    assert first.extracted_fields["trace_status"] == "blocked"
+    assert second.extracted_fields["trace_status"] == "skipped_after_blocked"
 
 
 def test_ccgp_block_page_is_not_silently_returned_as_empty() -> None:
