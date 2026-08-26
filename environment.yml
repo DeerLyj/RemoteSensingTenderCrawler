@@ -1,0 +1,13 @@
+name: tender-crawler
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pyyaml>=6.0
+  - openpyxl>=3.1
+  - requests>=2.31
+  - pypdf>=5.0
+  - poppler
+  - tesseract
+  - pytest>=8.0

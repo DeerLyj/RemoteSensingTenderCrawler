@@ -1,0 +1,21 @@
+source_site: zhejiang_gov_procurement
+province: 浙江
+date_from: "2025-01-01"
+date_to: "2026-12-31"
+date_field: publish_date
+cities: []
+districts: []
+keyword_mode: exact
+keywords:
+  - 遥感
+  - 卫片
+  - InSAR
+  - 卫星影像
+  - 航空摄影
+  - 正射影像
+exclude_keywords: []
+download_attachments: true
+enable_ocr: false
+manual_review: true
+title_only: true
+output_path: data/zhejiang_2025_2026/reports

@@ -38,6 +38,18 @@ data/**/*.docx
 data/**/*.xls
 data/**/*.xlsx
 data/**/*.zip
+# Local crawler runs contain downloaded tender files and generated reports.
+data/*
+!data/raw/
+!data/raw/.gitkeep
+!data/processed/
+!data/processed/.gitkeep
+!data/reports/
+!data/reports/.gitkeep
+outputs/
+.test-tmp/
+pytest-*/
+src/*.egg-info/
 
 # OCR models and temporary files
 models/

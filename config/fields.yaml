@@ -1,0 +1,28 @@
+fields:
+  project:
+    - project_id
+    - project_name
+    - project_code
+    - province
+    - city
+    - district
+    - source_url
+  tender:
+    - publisher
+    - purchaser
+    - agency
+    - procurement_method
+    - budget_amount
+    - maximum_limit
+    - publish_date
+    - bid_deadline
+    - opening_date
+  result:
+    - winner
+    - final_amount
+    - result_date
+  technology:
+    - satellite_data
+    - software_platform
+    - algorithm_requirement
+    - hardware_requirement

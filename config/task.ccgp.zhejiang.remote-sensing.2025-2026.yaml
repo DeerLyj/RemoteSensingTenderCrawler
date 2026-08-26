@@ -1,0 +1,70 @@
+source_site: ccgp_gov_procurement
+province: 浙江
+date_from: "2025-01-01"
+date_to: "2026-08-25"
+date_field: publish_date
+cities: []
+districts: []
+
+# 宽口径检索：先尽量保留候选项目，再由规则、OCR 和 AI 判断是否真正涉及遥感技术。
+keyword_mode: expanded
+keywords:
+  - 遥感
+  - 遥感监测
+  - 卫星遥感
+  - 卫星影像
+  - 遥感影像
+  - 卫片
+  - InSAR
+  - GIS
+  - 地理信息
+  - 测绘
+  - 摄影测量
+  - 正射影像
+  - 航空摄影
+  - 空间信息
+  - 生态监测
+  - 资源监测
+  - 变化监测
+  - 三维实景
+  - 数字孪生
+  - 时空大数据
+  - 地理信息系统
+  - 遥感软件
+  - 遥感平台
+  - 监测平台
+
+exclude_keywords: []
+download_attachments: true
+enable_ocr: true
+manual_review: true
+title_only: false
+
+# 中国政府采购网：7=中标公告；1=公开招标公告
+bid_type: 7
+pin_mu: 0
+search_scope: fulltext
+time_type: 6
+request_delay: 6
+max_pages: 3
+strict_region: true
+download_unknown_region: false
+
+# 按项目编号/名称追溯公开招标公告，补齐预算、技术要求等信息
+trace_related: true
+trace_bid_types:
+  - 1
+trace_max_pages: 2
+
+# DeepSeek 负责字段补全、项目领域标签、遥感相关性判断和项目摘要
+ai_enabled: true
+api_key_env: DEEPSEEK_API_KEY
+ai_base_url: https://api.deepseek.com
+ai_model: deepseek-v4-flash
+ai_max_chars: 60000
+ai_thinking: disabled
+ai_timeout: 180
+ai_retries: 1
+ai_retry_delay: 2
+
+output_path: data/ccgp_zhejiang_remote_sensing_2025_2026/deepseek_run/reports
